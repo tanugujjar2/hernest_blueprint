@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>herNest — Product Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --rose:    #E8856A;
+    --blush:   #F2C4B0;
+    --cream:   #FDF6F0;
+    --sage:    #7BAE8A;
+    --deep:    #2D2320;
+    --muted:   #8A7470;
+    --card:    #FFFAF7;
+    --border:  #EDD9CF;
+    --accent:  #C1553A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--deep);
+    line-height: 1.7;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #2D2320 0%, #5C3530 60%, #8B4A42 100%);
+    padding: 80px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 70% 20%, rgba(232,133,106,0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(123,174,138,0.15) 0%, transparent 50%);
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--blush);
+    opacity: .7;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 8vw, 88px);
+    color: #fff;
+    line-height: 1.05;
+    position: relative;
+  }
+  .hero h1 span { color: var(--rose); font-style: italic; }
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--blush);
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    font-weight: 300;
+  }
+  .badge-row {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    justify-content: center; margin-top: 32px;
+    position: relative;
+  }
+  .badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--blush);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-wrap {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--deep);
+    padding: 0 20px;
+    overflow-x: auto;
+    display: flex;
+    scrollbar-width: none;
+  }
+  .nav-wrap::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    white-space: nowrap;
+    padding: 14px 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .nav-tab:hover, .nav-tab.active {
+    color: var(--rose);
+    border-bottom-color: var(--rose);
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 60px 20px; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .step-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--rose);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.2;
+    margin-bottom: 32px;
+    color: var(--deep);
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+  .card p, .card li { font-size: 14.5px; color: #4A3A37; }
+  .card ul, .card ol { padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+
+  /* ── TWO COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 620px) { .two-col { grid-template-columns: 1fr; } }
+
+  .col-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .col-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    margin-bottom: 10px;
+    color: var(--deep);
+  }
+  .col-card ul { padding-left: 18px; }
+  .col-card li { font-size: 13.5px; color: #4A3A37; margin-bottom: 5px; }
+
+  /* ── CHIP LIST ── */
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    background: #F5E8E2;
+    border: 1px solid var(--blush);
+    color: var(--accent);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+  }
+  .chip.green { background: #E8F5EC; border-color: #AADAB8; color: #3A7D52; }
+  .chip.blue  { background: #E8EEF5; border-color: #A8C4DA; color: #2D5A7A; }
+
+  /* ── ARCH DIAGRAM ── */
+  .arch {
+    background: var(--deep);
+    border-radius: 16px;
+    padding: 32px;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+  .arch-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--rose);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .arch-layer {
+    display: flex; align-items: stretch; gap: 12px;
+    margin-bottom: 12px;
+  }
+  .arch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    min-width: 28px;
+    display: flex;
+    align-items: center;
+  }
+  .arch-boxes { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+  .arch-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--blush);
+    flex: 1;
+    min-width: 100px;
+    text-align: center;
+  }
+  .arch-box.highlight {
+    background: rgba(232,133,106,0.15);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+  .arch-arrow {
+    text-align: center;
+    color: var(--muted);
+    font-size: 18px;
+    margin: 4px 0;
+  }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    background: var(--deep);
+    color: var(--blush);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    text-align: left;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: #4A3A37; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #FFF3EE; }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #1E1614;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 16px 0;
+  }
+  .code-block pre {
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    color: #E8C8BC;
+    line-height: 1.8;
+  }
+  .code-block .kw  { color: #E8856A; }
+  .code-block .fn  { color: #7BAE8A; }
+  .code-block .str { color: #F2C4B0; }
+  .code-block .cm  { color: #6A5550; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* ── MONETIZATION CARD ── */
+  .price-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .price-header {
+    background: var(--deep);
+    color: var(--blush);
+    padding: 18px 22px;
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+  }
+  .price-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--rose);
+    float: right;
+  }
+  .price-body { padding: 18px 22px; }
+  .price-body li { font-size: 13.5px; color: #4A3A37; margin-bottom: 6px; }
+
+  /* ── ETHICS ── */
+  .ethics-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ethics-item:last-child { border-bottom: none; }
+  .ethics-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: #F5E8E2;
+  }
+  .ethics-text h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    margin-bottom: 4px;
+    color: var(--deep);
+  }
+  .ethics-text p { font-size: 13.5px; color: #4A3A37; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep);
+    color: var(--muted);
+    text-align: center;
+    padding: 28px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+  }
+  footer span { color: var(--rose); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Product Blueprint · v1.0 · 2025</div>
+  <h1>her<span>Nest</span></h1>
+  <p class="hero-sub">An AI-powered empathy companion for people supporting loved ones with PCOS / PCOD</p>
+  <div class="badge-row">
+    <span class="badge">Python Backend</span>
+    <span class="badge">React Native</span>
+    <span class="badge">OpenAI API</span>
+    <span class="badge">FastAPI</span>
+    <span class="badge">PostgreSQL</span>
+    <span class="badge">Not Medical Advice</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-tab active" onclick="show('s1',this)">01 · Clarity</div>
+  <div class="nav-tab" onclick="show('s2',this)">02 · Features</div>
+  <div class="nav-tab" onclick="show('s3',this)">03 · Architecture</div>
+  <div class="nav-tab" onclick="show('s4',this)">04 · Database</div>
+  <div class="nav-tab" onclick="show('s5',this)">05 · AI Design</div>
+  <div class="nav-tab" onclick="show('s6',this)">06 · API</div>
+  <div class="nav-tab" onclick="show('s7',this)">07 · UI/UX</div>
+  <div class="nav-tab" onclick="show('s8',this)">08 · Tech Stack</div>
+  <div class="nav-tab" onclick="show('s9',this)">09 · Monetization</div>
+  <div class="nav-tab" onclick="show('s10',this)">10 · Ethics</div>
+</div>
+
+
+<!-- ─────────────── STEP 1 ─────────────── -->
+<div id="s1" class="section active">
+  <div class="step-label">Step 01</div>
+  <h2 class="section-title">Product Clarity</h2>
+
+  <div class="card">
+    <div class="card-title">🎯 The Real Problem We're Solving</div>
+    <p>When someone has PCOS/PCOD, the people around them — partners, fathers, brothers, friends — often say the wrong thing. Not out of cruelty, but out of ignorance. They don't know what's happening inside her body. They don't understand why she's tired, irritable, in pain, or withdrawn. This creates a gap — and that gap hurts relationships.</p>
+    <br>
+    <p><strong>herNest fills that gap.</strong> It's a guide for the people who love her.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="col-card">
+      <h4>👥 Primary Users</h4>
+      <ul>
+        <li>Male partners / husbands</li>
+        <li>Fathers of daughters with PCOS</li>
+        <li>Brothers / male friends</li>
+        <li>Female friends & roommates</li>
+        <li>Caregivers / family members</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>😣 Their Pain Points</h4>
+      <ul>
+        <li>"I don't know what to say"</li>
+        <li>"She snapped at me — I don't understand why"</li>
+        <li>"I feel helpless watching her struggle"</li>
+        <li>"I said something wrong and hurt her"</li>
+        <li>"Is this a PCOS thing or just her?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">⭐ Unique Selling Point (USP)</div>
+    <p>herNest is the <em>only app</em> designed for the supporter — not the person with PCOS. It flips the perspective. While other apps help women manage PCOS, herNest helps the people around them show up better. This is a completely untapped market.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Market Opportunity</div>
+    <ul>
+      <li>~200 million women worldwide have PCOS/PCOD</li>
+      <li>Each has at minimum 3–5 close people in their life who are confused</li>
+      <li>Total addressable audience: 600M–1B people globally</li>
+      <li>No direct competitor exists in this niche</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 2 ─────────────── -->
+<div id="s2" class="section">
+  <div class="step-label">Step 02</div>
+  <h2 class="section-title">Feature Breakdown</h2>
+
+  <div class="two-col">
+    <div class="col-card">
+      <h4>🟢 MVP — Build First</h4>
+      <ul>
+        <li>AI Empathy Assistant (text chat)</li>
+        <li>PCOS vs PCOD education cards</li>
+        <li>What to say / What NOT to say guide</li>
+        <li>Myth vs Fact interactive quiz</li>
+        <li>Basic Care Score system</li>
+        <li>Emergency support mode (SOS)</li>
+        <li>User onboarding + profile</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>🔵 Advanced — Phase 2+</h4>
+      <ul>
+        <li>Cycle phase prediction (ML)</li>
+        <li>Mood pattern logging & AI insight</li>
+        <li>Personalized daily tip engine</li>
+        <li>Community forum (anonymized)</li>
+        <li>Partner sync / shared profiles</li>
+        <li>Push notifications: "She might need extra care today"</li>
+        <li>Therapist / expert Q&A access</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="card-title">🤖 AI Empathy Assistant — How It Works</div>
+    <ol>
+      <li>User types: <em>"She's been crying all day and refuses to eat"</em></li>
+      <li>AI identifies emotional + hormonal context (luteal phase, cortisol spike, insulin resistance symptoms)</li>
+      <li>AI responds with: what might be happening, what to say, what to avoid, and a gentle action to take</li>
+      <li>Response is warm, non-clinical, and empathetic in tone</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 Care Score System — Gamified</div>
+    <ul>
+      <li>+10 pts: Read an education card</li>
+      <li>+20 pts: Complete the Myth/Fact quiz</li>
+      <li>+15 pts: Used AI assistant today</li>
+      <li>+25 pts: Logged a "supportive action" you took</li>
+      <li>Levels: Beginner Supporter → Empathy Warrior → PCOS Champion</li>
+      <li>Weekly streak bonuses</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 3 ─────────────── -->
+<div id="s3" class="section">
+  <div class="step-label">Step 03</div>
+  <h2 class="section-title">System Architecture</h2>
+
+  <div class="arch">
+    <div class="arch-title">// herNest · System Layers</div>
+
+    <div class="arch-layer">
+      <div class="arch-label">Frontend</div>
+      <div class="arch-boxes">
+        <div class="arch-box highlight">React Native (Mobile App)</div>
+        <div class="arch-box">Expo Router</div>
+        <div class="arch-box">Redux Toolkit</div>
+        <div class="arch-box">React Query</div>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↕</div>
+
+    <div class="arch-layer">
+      <div class="arch-label">Gateway</div>
+      <div class="arch-boxes">
+        <div class="arch-box highlight">FastAPI (Python)</div>
+        <div class="arch-box">JWT Auth Middleware</div>
+        <div class="arch-box">Rate Limiter</div>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↕</div>
+
+    <div class="arch-layer">
+      <div class="arch-label">AI Layer</div>
+      <div class="arch-boxes">
+        <div class="arch-box highlight">OpenAI GPT-4o</div>
+        <div class="arch-box">Prompt Engine</div>
+        <div class="arch-box highlight">Rule Engine (Phase 1)</div>
+        <div class="arch-box">Langchain Orchestrator</div>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↕</div>
+
+    <div class="arch-layer">
+      <div class="arch-label">Data</div>
+      <div class="arch-boxes">
+        <div class="arch-box">PostgreSQL</div>
+        <div class="arch-box">Redis Cache</div>
+        <div class="arch-box">S3 (media)</div>
+      </div>
+    </div>
+
+    <div class="arch-arrow">↕</div>
+
+    <div class="arch-layer">
+      <div class="arch-label">Infra</div>
+      <div class="arch-boxes">
+        <div class="arch-box">Railway / Render</div>
+        <div class="arch-box">Supabase (DB host)</div>
+        <div class="arch-box">Firebase Push Notifs</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 AI Flow — Per Request</div>
+    <ol>
+      <li>User message arrives at FastAPI endpoint</li>
+      <li>Middleware checks JWT + rate limit</li>
+      <li>Prompt Engine builds system prompt (PCOS context + user profile + history)</li>
+      <li>OpenAI GPT-4o generates empathetic, structured response</li>
+      <li>Response parsed → structured JSON → sent to app</li>
+      <li>Conversation stored in PostgreSQL</li>
+      <li>Care Score updated asynchronously</li>
+    </ol>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 4 ─────────────── -->
+<div id="s4" class="section">
+  <div class="step-label">Step 04</div>
+  <h2 class="section-title">Database Schema</h2>
+
+  <div class="code-block"><pre>
+<span class="cm">-- Users (the supporter, NOT the person with PCOS)</span>
+<span class="kw">CREATE TABLE</span> users (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name         VARCHAR(100),
+  email        VARCHAR(200) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  relationship VARCHAR(50),  <span class="cm">-- 'partner', 'father', 'friend', etc.</span>
+  care_score   INT DEFAULT 0,
+  level        VARCHAR(50) DEFAULT 'Beginner Supporter',
+  created_at   TIMESTAMP DEFAULT NOW()
+);
+
+<span class="cm">-- Loved one profile (anonymous / first name only)</span>
+<span class="kw">CREATE TABLE</span> loved_ones (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id         UUID REFERENCES users(id) ON DELETE CASCADE,
+  nickname        VARCHAR(80),
+  diagnosis       VARCHAR(20), <span class="cm">-- 'PCOS' or 'PCOD'</span>
+  avg_cycle_days  INT,
+  last_period_date DATE,
+  notes           TEXT
+);
+
+<span class="cm">-- AI chat sessions</span>
+<span class="kw">CREATE TABLE</span> chat_sessions (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID REFERENCES users(id),
+  created_at TIMESTAMP DEFAULT NOW(),
+  mode       VARCHAR(30) DEFAULT 'normal' <span class="cm">-- 'normal' | 'emergency'</span>
+);
+
+<span class="cm">-- Individual messages</span>
+<span class="kw">CREATE TABLE</span> messages (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  session_id UUID REFERENCES chat_sessions(id),
+  role       VARCHAR(10), <span class="cm">-- 'user' | 'assistant'</span>
+  content    TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+<span class="cm">-- Daily mood / observation log</span>
+<span class="kw">CREATE TABLE</span> mood_logs (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      UUID REFERENCES users(id),
+  observed_mood VARCHAR(50),  <span class="cm">-- 'sad', 'irritable', 'energetic', etc.</span>
+  notes        TEXT,
+  logged_at    TIMESTAMP DEFAULT NOW()
+);
+
+<span class="cm">-- Care Score activity log</span>
+<span class="kw">CREATE TABLE</span> score_events (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID REFERENCES users(id),
+  event_type VARCHAR(60),   <span class="cm">-- 'read_card', 'quiz_complete', 'ai_chat', etc.</span>
+  points     INT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+<span class="cm">-- Content (education cards, myths, facts)</span>
+<span class="kw">CREATE TABLE</span> content_cards (
+  id       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  type     VARCHAR(30),  <span class="cm">-- 'education', 'myth', 'tip', 'hormone_guide'</span>
+  title    VARCHAR(200),
+  body     TEXT,
+  category VARCHAR(50),
+  tags     TEXT[]
+);
+  </pre></div>
+</div>
+
+
+<!-- ─────────────── STEP 5 ─────────────── -->
+<div id="s5" class="section">
+  <div class="step-label">Step 05</div>
+  <h2 class="section-title">AI Model Design</h2>
+
+  <div class="two-col">
+    <div class="col-card">
+      <h4>Phase 1 — Rule-Based (Build Now)</h4>
+      <ul>
+        <li>Keyword → intent classifier (Python dict)</li>
+        <li>Symptom keywords mapped to hormonal states</li>
+        <li>GPT-4o with a rich, hand-crafted system prompt</li>
+        <li>Response always returns structured JSON</li>
+        <li>Fast to build, predictable, safe</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>Phase 2 — ML Layer (Later)</h4>
+      <ul>
+        <li>Fine-tuned model on PCOS empathy corpus</li>
+        <li>Cycle phase prediction (logistic regression → LSTM)</li>
+        <li>Mood pattern clustering (KMeans)</li>
+        <li>Personalised tip generation</li>
+        <li>Sentiment analysis on mood logs</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <div class="card-title">🧩 The Prompt Engine (Python)</div>
+    <p>This is the most important piece. The system prompt shapes every AI response.</p>
+  </div>
+
+  <div class="code-block"><pre>
+<span class="cm"># prompt_engine.py</span>
+
+<span class="kw">def</span> <span class="fn">build_system_prompt</span>(user_profile: dict, loved_one: dict) -> str:
+    <span class="kw">return</span> <span class="str">f"""
+You are herNest — a warm, knowledgeable empathy companion.
+You help people support their loved ones who have PCOS or PCOD.
+
+IMPORTANT RULES:
+- You are NOT a doctor. Never diagnose.
+- Always be warm, non-judgmental, and practical.
+- Responses must be structured as JSON with these keys:
+    whats_happening: str   (hormonal / emotional context)
+    what_to_say: list[str] (3 suggested phrases)
+    what_to_avoid: list[str] (2–3 things NOT to say)
+    supportive_action: str (one concrete thing to do today)
+    urgency: str           ('low' | 'medium' | 'high')
+
+USER CONTEXT:
+- Relationship: {user_profile['relationship']}
+- Loved one nickname: {loved_one['nickname']}
+- Diagnosis: {loved_one['diagnosis']}
+- Avg cycle: {loved_one['avg_cycle_days']} days
+- Days since last period: calculated dynamically
+
+TONE: Speak like a wise, caring friend. Not clinical. Not preachy.
+"""</span>
+
+<span class="kw">def</span> <span class="fn">estimate_phase</span>(last_period_date: str, avg_cycle: int) -> str:
+    <span class="cm">"""Estimate current hormonal phase from cycle day"""</span>
+    <span class="kw">from</span> datetime <span class="kw">import</span> date, datetime
+    last = datetime.strptime(last_period_date, <span class="str">"%Y-%m-%d"</span>).date()
+    day = (date.today() - last).days + 1
+    <span class="kw">if</span> day <= 5: <span class="kw">return</span> <span class="str">"menstrual"</span>
+    <span class="kw">elif</span> day <= 13: <span class="kw">return</span> <span class="str">"follicular"</span>
+    <span class="kw">elif</span> day <= 16: <span class="kw">return</span> <span class="str">"ovulatory"</span>
+    <span class="kw">else</span>: <span class="kw">return</span> <span class="str">"luteal"</span>
+  </pre></div>
+</div>
+
+
+<!-- ─────────────── STEP 6 ─────────────── -->
+<div id="s6" class="section">
+  <div class="step-label">Step 06</div>
+  <h2 class="section-title">API Structure</h2>
+
+  <table>
+    <tr>
+      <th>Method</th>
+      <th>Endpoint</th>
+      <th>What It Does</th>
+      <th>Auth?</th>
+    </tr>
+    <tr><td>POST</td><td>/auth/register</td><td>Create new user account</td><td>No</td></tr>
+    <tr><td>POST</td><td>/auth/login</td><td>Login → returns JWT</td><td>No</td></tr>
+    <tr><td>GET</td><td>/users/me</td><td>Get current user profile</td><td>✅</td></tr>
+    <tr><td>PUT</td><td>/users/me</td><td>Update profile</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/loved-ones</td><td>Add loved one profile</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/loved-ones</td><td>Get all loved one profiles</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/chat/session</td><td>Start new chat session</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/chat/message</td><td>Send message → AI responds</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/chat/history</td><td>Get past conversations</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/mood/log</td><td>Log observed mood today</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/phase/estimate</td><td>Estimate current cycle phase</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/content/cards</td><td>Get education cards</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/content/myths</td><td>Get myth/fact pairs</td><td>✅</td></tr>
+    <tr><td>GET</td><td>/score/me</td><td>Get care score + history</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/score/event</td><td>Log a score-earning action</td><td>✅</td></tr>
+    <tr><td>POST</td><td>/emergency/activate</td><td>Trigger emergency support mode</td><td>✅</td></tr>
+  </table>
+
+  <div class="code-block" style="margin-top:20px;"><pre>
+<span class="cm"># Sample FastAPI route — /chat/message</span>
+<span class="kw">from</span> fastapi <span class="kw">import</span> APIRouter, Depends
+<span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+router = APIRouter()
+client = OpenAI()
+
+<span class="kw">@router.post</span>(<span class="str">"/chat/message"</span>)
+<span class="kw">async def</span> <span class="fn">chat_message</span>(body: ChatRequest, user=Depends(get_current_user)):
+    loved_one = <span class="fn">get_loved_one</span>(user.id)
+    system_prompt = <span class="fn">build_system_prompt</span>(user, loved_one)
+    history = <span class="fn">get_chat_history</span>(body.session_id, limit=10)
+
+    response = client.chat.completions.<span class="fn">create</span>(
+        model=<span class="str">"gpt-4o"</span>,
+        messages=[
+            {<span class="str">"role"</span>: <span class="str">"system"</span>, <span class="str">"content"</span>: system_prompt},
+            *history,
+            {<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: body.message}
+        ],
+        response_format={<span class="str">"type"</span>: <span class="str">"json_object"</span>}
+    )
+
+    ai_reply = response.choices[0].message.content
+    <span class="fn">save_message</span>(body.session_id, <span class="str">"user"</span>, body.message)
+    <span class="fn">save_message</span>(body.session_id, <span class="str">"assistant"</span>, ai_reply)
+    <span class="fn">award_score</span>(user.id, <span class="str">"ai_chat"</span>, 15)
+
+    <span class="kw">return</span> {<span class="str">"reply"</span>: ai_reply, <span class="str">"session_id"</span>: body.session_id}
+  </pre></div>
+</div>
+
+
+<!-- ─────────────── STEP 7 ─────────────── -->
+<div id="s7" class="section">
+  <div class="step-label">Step 07</div>
+  <h2 class="section-title">UI/UX Flow</h2>
+
+  <div class="card">
+    <div class="card-title">📱 Screen Map (MVP)</div>
+    <ol>
+      <li><strong>Splash / Onboarding</strong> — Who are you to her? (partner / father / friend / other)</li>
+      <li><strong>Set Up Her Profile</strong> — Nickname, PCOS/PCOD, avg cycle, last period date (optional)</li>
+      <li><strong>Home Dashboard</strong> — Phase indicator, care score, daily tip, quick actions</li>
+      <li><strong>AI Chat</strong> — Describe the situation → get structured guidance</li>
+      <li><strong>Learn Tab</strong> — Education cards, hormonal cycle comparison, PCOS vs PCOD</li>
+      <li><strong>Myths & Facts</strong> — Interactive swipe quiz</li>
+      <li><strong>Emergency Mode</strong> — Large SOS button → calming script + AI-guided support</li>
+      <li><strong>My Score</strong> — Care Score, level badge, streak, history</li>
+      <li><strong>Profile</strong> — Settings, relationship type, notifications</li>
+    </ol>
+  </div>
+
+  <div class="two-col">
+    <div class="col-card">
+      <h4>🏠 Home Screen Elements</h4>
+      <ul>
+        <li>Phase indicator: "She may be in Luteal phase — she might need extra warmth today"</li>
+        <li>Daily tip card (swipeable)</li>
+        <li>Care Score progress bar</li>
+        <li>Quick: "Ask AI" button</li>
+        <li>SOS button (bottom)</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <h4>💬 AI Chat UX Rules</h4>
+      <ul>
+        <li>Conversation bubbles, not a form</li>
+        <li>AI response split into visual sections (not a wall of text)</li>
+        <li>"What to say" shown as tap-to-copy cards</li>
+        <li>"What to avoid" shown in red-tinted chips</li>
+        <li>Action suggestion highlighted at bottom</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚨 Emergency Mode</div>
+    <p>Activated when user is overwhelmed or loved one is in emotional crisis. Screen turns to a calm, dim mode. AI generates a specific step-by-step calming script: "First, put your phone down. Go sit near her without saying anything…" No gamification. No score. Just pure, human guidance.</p>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 8 ─────────────── -->
+<div id="s8" class="section">
+  <div class="step-label">Step 08</div>
+  <h2 class="section-title">Tech Stack</h2>
+
+  <table>
+    <tr><th>Layer</th><th>Tool</th><th>Why</th></tr>
+    <tr><td>Mobile App</td><td>React Native + Expo</td><td>Cross-platform (iOS + Android), fast dev</td></tr>
+    <tr><td>State Management</td><td>Redux Toolkit + React Query</td><td>Reliable, scalable, great caching</td></tr>
+    <tr><td>Backend</td><td>Python + FastAPI</td><td>Fast, async, great for AI integration</td></tr>
+    <tr><td>AI / LLM</td><td>OpenAI GPT-4o</td><td>Best empathy + reasoning quality</td></tr>
+    <tr><td>AI Orchestration</td><td>LangChain</td><td>Prompt management, memory, chaining</td></tr>
+    <tr><td>Database</td><td>PostgreSQL (Supabase)</td><td>Relational, free tier, great DX</td></tr>
+    <tr><td>Cache</td><td>Redis (Upstash)</td><td>Session cache, rate limiting</td></tr>
+    <tr><td>Auth</td><td>JWT + bcrypt</td><td>Simple, stateless, secure</td></tr>
+    <tr><td>File Storage</td><td>Supabase Storage</td><td>Free tier, simple SDK</td></tr>
+    <tr><td>Push Notifications</td><td>Expo Notifications + Firebase</td><td>Cross-platform push, free</td></tr>
+    <tr><td>Hosting (Backend)</td><td>Railway.app</td><td>Simple Python deploys, free tier</td></tr>
+    <tr><td>Monitoring</td><td>Sentry</td><td>Error tracking, free tier</td></tr>
+    <tr><td>Analytics</td><td>PostHog (self-host)</td><td>Privacy-first, free, powerful</td></tr>
+  </table>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-title">📁 Folder Structure (Python Backend)</div>
+    <div class="chip-list">
+      <span class="chip">hernest/</span>
+      <span class="chip">├── main.py</span>
+      <span class="chip">├── routers/</span>
+      <span class="chip">│   ├── auth.py</span>
+      <span class="chip">│   ├── chat.py</span>
+      <span class="chip">│   ├── content.py</span>
+      <span class="chip">│   └── score.py</span>
+      <span class="chip">├── services/</span>
+      <span class="chip">│   ├── ai_service.py</span>
+      <span class="chip">│   └── prompt_engine.py</span>
+      <span class="chip">├── models/</span>
+      <span class="chip">│   └── db_models.py</span>
+      <span class="chip">├── schemas/</span>
+      <span class="chip">│   └── request_schemas.py</span>
+      <span class="chip">└── database.py</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 9 ─────────────── -->
+<div id="s9" class="section">
+  <div class="step-label">Step 09</div>
+  <h2 class="section-title">Monetization</h2>
+
+  <div class="two-col">
+    <div class="price-card">
+      <div class="price-header">Free Tier <span>₹0 / $0</span></div>
+      <div class="price-body">
+        <ul>
+          <li>5 AI chats per month</li>
+          <li>Basic education cards</li>
+          <li>Myth/Fact quiz</li>
+          <li>Care Score (basic)</li>
+          <li>Emergency mode always free</li>
+        </ul>
+      </div>
+    </div>
+    <div class="price-card">
+      <div class="price-header">herNest Pro <span>₹199 / $3.99/mo</span></div>
+      <div class="price-body">
+        <ul>
+          <li>Unlimited AI chats</li>
+          <li>Phase prediction + daily alerts</li>
+          <li>Full education library</li>
+          <li>Mood log + AI insights</li>
+          <li>Full Care Score system</li>
+          <li>Partner sync (coming soon)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <div class="card-title">💡 Other Revenue Streams</div>
+    <ul>
+      <li><strong>B2B / Corporate Wellness:</strong> Sell to companies as an employee wellness benefit — mental health + relationship health</li>
+      <li><strong>Gynaecologist Partnerships:</strong> Doctors recommend herNest to patients' families — affiliate model</li>
+      <li><strong>Expert Webinars:</strong> Monthly paid sessions with PCOS specialists</li>
+      <li><strong>Merchandise / Gift Cards:</strong> "Give herNest Pro to someone you love" — gifting market</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ─────────────── STEP 10 ─────────────── -->
+<div id="s10" class="section">
+  <div class="step-label">Step 10</div>
+  <h2 class="section-title">Ethics & Disclaimers</h2>
+
+  <div class="card" style="background:#FFF8F6; border-color:#F0C4B4;">
+    <div class="card-title">⚠️ Non-Negotiable Ethical Rules</div>
+    <p>These are not optional. They protect your users, protect you legally, and make herNest trustworthy.</p>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">🩺</div>
+    <div class="ethics-text">
+      <h4>No Medical Advice — Ever</h4>
+      <p>Every AI response must include a soft disclaimer. Never say "she has X condition." Say "she might be experiencing symptoms common in the luteal phase." The app provides education, not diagnosis.</p>
+    </div>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">🔒</div>
+    <div class="ethics-text">
+      <h4>Data Privacy is Sacred</h4>
+      <p>The loved one's health data is never sold. Never used for ads. Encrypted at rest. User can delete all data at any time. Be GDPR and DPDP (India) compliant from day one.</p>
+    </div>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">💬</div>
+    <div class="ethics-text">
+      <h4>Consent Framing</h4>
+      <p>The app assumes the user is adding a loved one's data with awareness or consent. Add a checkbox during onboarding: "I am adding this information to support someone close to me, with care and respect."</p>
+    </div>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">🚨</div>
+    <div class="ethics-text">
+      <h4>Crisis Protocol</h4>
+      <p>If user describes suicidal ideation or severe self-harm, AI must immediately provide crisis helpline numbers (iCall India, NIMHANS, international equivalents) and stop the empathy guidance flow.</p>
+    </div>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">⚖️</div>
+    <div class="ethics-text">
+      <h4>No Stereotyping</h4>
+      <p>AI must never say "women with PCOS are always emotional" or generalise. Every response must be framed as "she might" or "some women experience." Individual variation must be respected.</p>
+    </div>
+  </div>
+
+  <div class="ethics-item">
+    <div class="ethics-icon">🤝</div>
+    <div class="ethics-text">
+      <h4>Built With, Not Just For</h4>
+      <p>Involve women with PCOS in user testing and content review. Their voices must shape the app. Consider an advisory panel of 5–10 PCOS advocates who review your AI responses before launch.</p>
+    </div>
+  </div>
+</div>
+
+
+<footer>
+  <span>herNest</span> · Product Blueprint v1.0 · Built with care, not code alone.<br>
+  <span style="color:var(--muted); font-size:11px; margin-top:8px; display:block;">Not medical advice. Always consult a qualified healthcare professional.</span>
+</footer>
+
+<script>
+  function show(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
